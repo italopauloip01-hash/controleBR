@@ -167,6 +167,7 @@ export type Database = {
           credit_card_id: string | null
           date: string
           description: string
+          external_id: string | null
           fixed_end_date: string | null
           id: string
           installments: number | null
@@ -187,6 +188,7 @@ export type Database = {
           credit_card_id?: string | null
           date: string
           description: string
+          external_id?: string | null
           fixed_end_date?: string | null
           id?: string
           installments?: number | null
@@ -207,6 +209,7 @@ export type Database = {
           credit_card_id?: string | null
           date?: string
           description?: string
+          external_id?: string | null
           fixed_end_date?: string | null
           id?: string
           installments?: number | null

@@ -158,6 +158,51 @@ export type Database = {
         }
         Relationships: []
       }
+      pending_imports: {
+        Row: {
+          amount: number
+          created_at: string
+          date: string
+          description: string
+          external_id: string
+          id: string
+          kind: string | null
+          source: string | null
+          status: string
+          suggested_selected: boolean
+          type: string
+          user_id: string
+        }
+        Insert: {
+          amount: number
+          created_at?: string
+          date: string
+          description: string
+          external_id: string
+          id?: string
+          kind?: string | null
+          source?: string | null
+          status?: string
+          suggested_selected?: boolean
+          type: string
+          user_id: string
+        }
+        Update: {
+          amount?: number
+          created_at?: string
+          date?: string
+          description?: string
+          external_id?: string
+          id?: string
+          kind?: string | null
+          source?: string | null
+          status?: string
+          suggested_selected?: boolean
+          type?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       transactions: {
         Row: {
           account_id: string | null

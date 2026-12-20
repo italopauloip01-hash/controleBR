@@ -1,11 +1,11 @@
-import { useMemo, useRef, useState } from 'react';
-import { Upload, FileUp, CheckSquare, Square, AlertTriangle, Loader2, Landmark } from 'lucide-react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { Upload, FileUp, CheckSquare, Square, AlertTriangle, Loader2, Landmark, Mail } from 'lucide-react';
 import { useFinance } from '../context/FinanceContext';
 import { useAuth } from '../context/AuthContext';
 import { useNotification } from '../context/NotificationContext';
 import { supabase } from '../utils/supabase';
 import { formatCurrency } from '../utils/format';
-import { inferCategoryName } from '../utils/categoriesMap';
+import { buildCategoryHistory, suggestCategoryId } from '../utils/categorize';
 import { parseStatement, type ImportedTx } from '../utils/statementImport';
 import { fetchBankTransactions, type BankAccount, type BankTx } from '../utils/openFinance';
 import { useUserPrefs } from '../utils/userPrefs';
@@ -15,7 +15,13 @@ interface Row extends ImportedTx {
     selected: boolean;
     duplicate: boolean;
     categoryId: string;
-    externalId?: string; // id do lançamento no banco (Open Finance)
+    externalId?: string; // id do lançamento no banco (Open Finance) ou "email:<id>"
+    pendingId?: string;  // linha em pending_imports (veio do e-mail)
+}
+
+interface PendingImport {
+    id: string; external_id: string; date: string; description: string; amount: number;
+    type: 'expense' | 'revenue'; kind: string | null; source: string | null; suggested_selected: boolean;
 }
 
 // Importa extrato do banco (OFX ou CSV) para não lançar tudo à mão
@@ -35,10 +41,17 @@ export default function Importar() {
     const [isFetchingBank, setIsFetchingBank] = useState(false);
     const [itemInput, setItemInput] = useState('');
 
-    const findCategory = (description: string, type: ImportedTx['type']) => {
-        const name = inferCategoryName(description, type).toLowerCase();
-        return categories.find(c => c.name.trim().toLowerCase() === name && (c.type === type || !c.type))?.id || '';
+    // Aprende com os seus lançamentos: mesmo estabelecimento/pessoa -> mesma categoria que você costuma usar
+    const history = useMemo(() => buildCategoryHistory(transactions), [transactions]);
+    const findCategory = (description: string, type: ImportedTx['type']) => suggestCategoryId(description, type, history, categories);
+
+    // Avisos que chegaram pelo e-mail do banco e ainda não foram revisados
+    const [pending, setPending] = useState<PendingImport[]>([]);
+    const loadPending = async () => {
+        const { data, error } = await supabase.from('pending_imports').select('*').eq('status', 'pending').order('date', { ascending: false });
+        if (!error) setPending((data ?? []) as unknown as PendingImport[]);
     };
+    useEffect(() => { loadPending(); }, []);
 
     const handleFile = async (e: React.ChangeEvent<HTMLInputElement>) => {
         const file = e.target.files?.[0];
@@ -61,12 +74,31 @@ export default function Importar() {
         setBankAccountId('');
     };
 
-    const toRows = (list: (ImportedTx & { externalId?: string })[]): Row[] => list.map((t, i) => {
+    const toRows = (list: (ImportedTx & { externalId?: string; pendingId?: string; preselect?: boolean })[]): Row[] => list.map((t, i) => {
         // Já foi importado do banco antes (mesmo id) ou já existe igual (mesma data, valor e tipo)?
         const sameId = !!t.externalId && transactions.some(x => (x as { external_id?: string | null }).external_id === t.externalId);
         const duplicate = sameId || transactions.some(x => x.date === t.date && x.type === t.type && Math.abs(x.amount - t.amount) < 0.01);
-        return { ...t, key: `${i}`, selected: !duplicate, duplicate, categoryId: findCategory(t.description, t.type) };
+        return { ...t, key: `${i}`, selected: !duplicate && t.preselect !== false, duplicate, categoryId: findCategory(t.description, t.type) };
     });
+
+    const showPending = () => {
+        setRows(toRows(pending.map(p => ({
+            date: p.date, description: p.source ? `${p.description} (${p.source})` : p.description, amount: Number(p.amount), type: p.type,
+            externalId: p.external_id, pendingId: p.id, preselect: p.suggested_selected,
+        }))));
+        setBankAccountId('');
+        setFileName('');
+        setDestination('');
+    };
+    const fromEmail = rows.some(r => r.pendingId);
+
+    const ignoreUnselected = async () => {
+        const ids = rows.filter(r => r.pendingId && !r.selected).map(r => r.pendingId!);
+        if (ids.length === 0) return;
+        await supabase.from('pending_imports').update({ status: 'ignored' }).in('id', ids);
+        setRows(rs => rs.filter(r => !ids.includes(r.pendingId ?? '')));
+        loadPending();
+    };
 
     // Open Finance: cadastra o id da conexão do Meu Pluggy (não é senha nem chave)
     const addBankItem = async () => {
@@ -139,7 +171,7 @@ export default function Importar() {
             for (let i = 0; i < payload.length; i += 100) {
                 // Do banco: se o mesmo lançamento já foi gravado antes, o banco de dados ignora (não duplica)
                 const chunk = payload.slice(i, i + 100);
-                const { error } = bankAccountId
+                const { error } = bankAccountId || fromEmail
                     ? await supabase.from('transactions').upsert(chunk, { onConflict: 'user_id,external_id', ignoreDuplicates: true })
                     : await supabase.from('transactions').insert(chunk);
                 if (error) throw error;
@@ -149,6 +181,11 @@ export default function Importar() {
                 await savePrefs({ bankAccountMap: { ...(prefs.bankAccountMap ?? {}), [bankAccountId]: destination } }).catch(() => {});
                 const imported = new Set(selected.map(r => r.externalId));
                 setBankTxs(list => list.filter(t => !imported.has(t.externalId)));
+            }
+            if (fromEmail) {
+                const done = selected.map(r => r.pendingId).filter(Boolean) as string[];
+                await supabase.from('pending_imports').update({ status: 'imported' }).in('id', done);
+                loadPending();
             }
             await refreshData();
             showToast(`${payload.length} lançamentos importados!`, 'success');
@@ -174,6 +211,16 @@ export default function Importar() {
                     <p className="text-sm text-[var(--text-secondary)] font-medium">Traga os lançamentos do banco em OFX ou CSV, sem digitar um por um.</p>
                 </div>
             </div>
+
+            {pending.length > 0 && (
+                <button type="button" onClick={showPending} className="bg-[var(--bg-card)] border-2 border-sky-500/40 rounded-3xl p-5 flex items-center gap-3 text-left hover:bg-sky-500/5">
+                    <div className="p-3 bg-sky-500/10 text-sky-500 rounded-2xl"><Mail size={22} /></div>
+                    <div className="flex-1">
+                        <p className="font-black text-[var(--text-primary)]">{pending.length} {pending.length === 1 ? 'lançamento chegou' : 'lançamentos chegaram'} pelo e-mail do banco</p>
+                        <p className="text-xs text-[var(--text-secondary)] font-medium">Toque para revisar a categoria e gravar.</p>
+                    </div>
+                </button>
+            )}
 
             <div className="bg-[var(--bg-card)] border border-[var(--border-color)] rounded-3xl p-6 flex flex-col gap-4">
                 <div className="flex items-center gap-2 text-[var(--text-primary)] font-black"><Landmark size={20} className="text-emerald-500" /> Direto do banco (Open Finance)</div>
@@ -256,6 +303,12 @@ export default function Importar() {
                             <AlertTriangle size={14} className="shrink-0 mt-0.5" />
                             Os lançamentos marcados como "já existe" têm a mesma data e valor de algo que você já lançou. Eles vêm desmarcados para não duplicar.
                         </p>
+                    )}
+
+                    {fromEmail && rows.some(r => !r.selected) && (
+                        <button type="button" onClick={ignoreUnselected} className="self-start text-xs font-bold text-[var(--text-secondary)] underline">
+                            Descartar os desmarcados (não aparecem mais)
+                        </button>
                     )}
 
                     <button type="button" onClick={toggleAll} className="self-start flex items-center gap-2 text-xs font-bold text-[var(--text-secondary)] hover:text-[var(--text-primary)]">

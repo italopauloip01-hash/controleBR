@@ -176,6 +176,8 @@ ul {
   top: 0;
   left: 0;
   height: 100vh;
+  height: 100dvh; /* altura visível de verdade no celular (sem a barra do navegador) */
+  overflow-y: auto; /* menu rola quando não cabe na tela, para Configurações sempre aparecer */
   z-index: 100; /* Sidebar should be below Modals */
   padding: 1.5rem 1rem;
   display: flex;

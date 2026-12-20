@@ -43,7 +43,7 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
     ];
 
     return (
-        <aside className={`sidebar flex flex-col h-full bg-[var(--sidebar-bg)] backdrop-blur-xl border-r border-[var(--glass-border)] w-64 p-4 pt-[calc(1rem+env(safe-area-inset-top))] transition-all z-50 ${isOpen ? 'open' : ''}`}>
+        <aside className={`sidebar flex flex-col h-[100dvh] overflow-y-auto overscroll-contain pb-[calc(1rem+env(safe-area-inset-bottom))] bg-[var(--sidebar-bg)] backdrop-blur-xl border-r border-[var(--glass-border)] w-64 p-4 pt-[calc(1rem+env(safe-area-inset-top))] transition-all z-50 ${isOpen ? 'open' : ''}`}>
             <div className="flex flex-col gap-4 px-2 mb-8">
                 <div className="flex items-center gap-3">
                     <div className="w-10 h-10 rounded-full bg-[var(--bg-secondary)] border border-[var(--border-color)] text-[var(--color-xp)] flex items-center justify-center font-bold text-xl relative">

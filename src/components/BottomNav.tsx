@@ -3,12 +3,12 @@ import { LayoutDashboard, FileText, TrendingUp, TrendingDown, Car } from 'lucide
 
 export default function BottomNav() {
     return (
-        <div className="no-print md:hidden fixed bottom-0 left-0 w-full bg-[var(--bg-card)] border-t border-[var(--border-color)] z-40 pb-[env(safe-area-inset-bottom)]">
+        <div className="no-print md:hidden fixed bottom-0 left-0 w-full bg-[var(--glass-bg)] backdrop-blur-xl border-t border-[var(--border-color)] z-40 pb-[env(safe-area-inset-bottom)]">
             <nav className="flex justify-around items-center h-16 px-2">
                 <NavLink
                     to="/"
                     className={({ isActive }) =>
-                        `flex flex-col items-center justify-center w-full h-full gap-1 ${isActive ? 'text-[var(--color-conta)]' : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+                        `flex flex-col items-center justify-center w-full h-full gap-1 ${isActive ? 'text-[var(--accent)]' : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
                         }`
                     }
                 >
@@ -19,7 +19,7 @@ export default function BottomNav() {
                 <NavLink
                     to="/extrato"
                     className={({ isActive }) =>
-                        `flex flex-col items-center justify-center w-full h-full gap-0.5 ${isActive ? 'text-[var(--color-conta)]' : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+                        `flex flex-col items-center justify-center w-full h-full gap-0.5 ${isActive ? 'text-[var(--accent)]' : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
                         }`
                     }
                 >
@@ -56,7 +56,7 @@ export default function BottomNav() {
                 <NavLink
                     to="/veiculos"
                     className={({ isActive }) =>
-                        `flex flex-col items-center justify-center w-full h-full gap-0.5 ${isActive ? 'text-[var(--color-conta)]' : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+                        `flex flex-col items-center justify-center w-full h-full gap-0.5 ${isActive ? 'text-[var(--accent)]' : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
                         }`
                     }
                 >

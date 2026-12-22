@@ -16,8 +16,6 @@ export interface MaintenanceItem {
 export interface AppPrefs {
     budgets?: Record<string, number>; // category_id -> limite mensal em R$
     maintenance?: MaintenanceItem[];
-    bankItems?: string[]; // ids das conexões do Meu Pluggy (Open Finance)
-    bankAccountMap?: Record<string, string>; // conta do banco no Pluggy -> 'account:<id>' ou 'card:<id>' no app
 }
 
 export function useUserPrefs() {

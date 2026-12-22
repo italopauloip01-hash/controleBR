@@ -13,12 +13,13 @@ import {
 } from 'lucide-react';
 import { UpdatePlugin } from '../utils/updatePlugin';
 import { APP_VERSION, APP_BUILD_DATE } from '../version';
+import PhoneLink from '../components/PhoneLink';
 
 export default function Configuracoes() {
     const { user } = useAuth();
     const { transactions } = useFinance();
     const { showToast, confirmAction } = useNotification();
-    const [activeTab, setActiveTab] = useState<'profile' | 'security' | 'export' | 'update'>('profile');
+    const [activeTab, setActiveTab] = useState<'profile' | 'celular' | 'security' | 'export' | 'update'>(() => (window.location.hash.includes('celular') ? 'celular' : 'profile'));
 
     const [isSaving, setIsSaving] = useState(false);
     const [appVersion, setAppVersion] = useState(`v${APP_VERSION} (Web)`);
@@ -171,6 +172,7 @@ export default function Configuracoes() {
 
     const navItems = [
         { id: 'profile', icon: UserCircle, label: 'Perfil e Visuais' },
+        { id: 'celular', icon: Smartphone, label: 'Avisos do celular' },
         { id: 'security', icon: Shield, label: 'Segurança' },
         { id: 'export', icon: Download, label: 'Exportação' },
         { id: 'update', icon: RefreshCw, label: 'Sistema' }
@@ -394,6 +396,8 @@ export default function Configuracoes() {
                             </div>
                         )}
                         
+                        {activeTab === 'celular' && <PhoneLink />}
+
                         {activeTab === 'update' && (
                             <div className="space-y-8 animate-fade-in">
                                 <div>

@@ -85,7 +85,7 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
                         onClick={onClose}
                         className={({ isActive }) =>
                             `flex items-center gap-3 px-3 py-2.5 rounded-xl font-semibold transition-all duration-300 ${isActive
-                                ? 'bg-[var(--sidebar-active)] text-[var(--color-conta)] shadow-[inset_0_0_12px_rgba(59,130,246,0.1)] border border-[var(--color-conta-light)]'
+                                ? 'bg-[var(--sidebar-active)] text-[var(--accent)] border border-[var(--accent-soft)]'
                                 : 'text-[var(--text-secondary)] hover:bg-[var(--hover-bg)] hover:text-[var(--text-primary)] border border-transparent'
                             }`
                         }

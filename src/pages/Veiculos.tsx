@@ -12,6 +12,7 @@ import ExpenseForm, { type FuelPrefill } from '../components/ExpenseForm';
 import FuelPhotoButton from '../components/FuelPhotoButton';
 import VehicleCharts from '../components/VehicleCharts';
 import VehicleMaintenance from '../components/VehicleMaintenance';
+import CarParts from '../components/CarParts';
 import { currentKmByVehicle } from '../utils/maintenance';
 import { calculateFuelMetrics, FUEL_TYPES, detectFuelType, cleanFuelDescription, type FuelSegmentCalculation } from '../utils/fuelUtils';
 
@@ -254,6 +255,15 @@ export default function Veiculos() {
                     </div>
                 </div>,
                 document.body,
+            )}
+
+            {/* Carro animado com as peças clicáveis */}
+            {maintenanceVehicle && (
+                <CarParts
+                    vehicleId={maintenanceVehicle.id}
+                    vehicleName={maintenanceVehicle.name}
+                    currentKm={kmByVehicle[maintenanceVehicle.id] || 0}
+                />
             )}
 
             {editingVehicle && (

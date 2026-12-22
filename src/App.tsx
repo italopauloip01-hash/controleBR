@@ -48,10 +48,10 @@ function MainLayout() {
       <GamificationProvider>
         <div className="app-container">
           {/* Mobile Header */}
-          <div className="no-print lg:hidden fixed top-0 left-0 w-full bg-[var(--bg-card)] border-b border-[var(--border-color)] z-40 flex items-center justify-between px-4 h-[calc(4rem+env(safe-area-inset-top))] pt-[env(safe-area-inset-top)]">
-            <div className="font-bold text-xl text-[var(--color-xp)] flex items-center gap-2">
-              <div className="w-8 h-8 rounded-lg bg-[var(--color-xp-light)] flex items-center justify-center">$</div>
-              ControleBR
+          <div className="no-print lg:hidden fixed top-0 left-0 w-full bg-[var(--glass-bg)] backdrop-blur-xl border-b border-[var(--border-color)] z-40 flex items-center justify-between px-4 h-[calc(4rem+env(safe-area-inset-top))] pt-[env(safe-area-inset-top)]">
+            <div className="font-black text-lg text-[var(--text-primary)] flex items-center gap-2 tracking-tight">
+              <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-[var(--hero-from)] to-[var(--hero-to)] text-white flex items-center justify-center text-sm shadow-md">R$</div>
+              Controle<span className="text-[var(--accent)]">BR</span>
             </div>
             <button
               onClick={() => setIsMobileMenuOpen(true)}

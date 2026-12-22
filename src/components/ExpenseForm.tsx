@@ -313,7 +313,7 @@ export default function ExpenseForm({ onSuccess, initialData, fuelPrefill }: Exp
                 </div>
                 <div className="flex-1">
                     <h2 className="text-2xl font-black text-[var(--color-despesa)] tracking-tight">
-                        {initialData ? 'Corrigir Lançamento' : 'Novo Gasto'}
+                        {initialData?.id ? 'Corrigir Lançamento' : 'Novo Gasto'}
                     </h2>
                     <p className="text-xs font-bold text-[var(--text-secondary)] uppercase tracking-widest mt-0.5">Subtração de Capital</p>
                 </div>
